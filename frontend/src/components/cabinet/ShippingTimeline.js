@@ -1,7 +1,10 @@
 /**
- * ShippingTimeline Component
- * 
- * Displays the shipment timeline with status, events, and ETA
+ * ShippingTimeline Component — DM Auto road delivery (Europe → RU/BY).
+ *
+ * Refactored 2026-06: ocean / vessel / port stages removed. Cars are
+ * transported by road across the EU, cross the RU/BY border, clear customs
+ * (Brest / Smolensk) and are handed over to the client. There is no maritime
+ * leg, no container, no IMO vessel — those fields and statuses are gone.
  */
 
 import React from 'react';
@@ -9,53 +12,64 @@ import { motion } from 'framer-motion';
 import { useLang, getLocale } from '../../i18n';
 import { tSeed } from '../../utils/seedI18n';
 
-import { 
-  Package, 
-  Ship, 
-  Anchor, 
-  Truck, 
-  FileCheck, 
+import {
+  Package,
+  Truck,
+  FileCheck,
   CheckCircle,
   Clock,
   MapPin,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  Flag,
 } from 'lucide-react';
 
-// Status configuration with icons and colors — label resolved via t(labelKey) at render time.
+// Status configuration — Europe → RU/BY road delivery only.
+// Label is resolved via t(labelKey) at render time. Keys live in i18n/translations.js.
 const STATUS_CONFIG = {
-  deal_created:        { icon: FileCheck,   labelKey: 'shipStatusDealCreated',       color: 'gray' },
-  contract_signed:     { icon: FileCheck,   labelKey: 'shipStatusContractSigned',    color: 'blue' },
-  deposit_paid:        { icon: CheckCircle, labelKey: 'shipStatusDepositPaid',       color: 'green' },
-  lot_paid:            { icon: CheckCircle, labelKey: 'shipStatusLotPaid',           color: 'green' },
-  transport_to_port:   { icon: Truck,       labelKey: 'shipStatusTransportToPort',   color: 'yellow' },
-  at_origin_port:      { icon: Anchor,      labelKey: 'shipStatusAtOriginPort',      color: 'blue' },
-  loaded_on_vessel:    { icon: Ship,        labelKey: 'shipStatusLoadedOnVessel',    color: 'blue' },
-  in_transit:          { icon: Ship,        labelKey: 'shipStatusInTransit',         color: 'purple' },
-  at_destination_port: { icon: Anchor,      labelKey: 'shipStatusAtDestinationPort', color: 'blue' },
-  customs:             { icon: FileCheck,   labelKey: 'shipStatusCustoms',           color: 'orange' },
-  ready_for_pickup:    { icon: Package,     labelKey: 'shipStatusReadyForPickup',    color: 'green' },
-  delivered:           { icon: CheckCircle, labelKey: 'shipStatusDelivered',         color: 'green' },
-  cancelled:           { icon: AlertCircle, labelKey: 'shipStatusCancelled',         color: 'red' },
+  deal_created:      { icon: FileCheck,   labelKey: 'shipStatusDealCreated',     color: 'gray' },
+  contract_signed:   { icon: FileCheck,   labelKey: 'shipStatusContractSigned',  color: 'blue' },
+  deposit_paid:      { icon: CheckCircle, labelKey: 'shipStatusDepositPaid',     color: 'green' },
+  car_purchased:     { icon: CheckCircle, labelKey: 'shipStatusCarPurchased',    color: 'green' },
+  eu_transit:        { icon: Truck,       labelKey: 'shipStatusEuTransit',       color: 'yellow' },
+  at_border:         { icon: Flag,        labelKey: 'shipStatusAtBorder',        color: 'blue' },
+  customs:           { icon: FileCheck,   labelKey: 'shipStatusCustoms',         color: 'orange' },
+  ready_for_pickup:  { icon: Package,     labelKey: 'shipStatusReadyForPickup',  color: 'green' },
+  delivered:         { icon: CheckCircle, labelKey: 'shipStatusDelivered',       color: 'green' },
+  cancelled:         { icon: AlertCircle, labelKey: 'shipStatusCancelled',       color: 'red' },
 };
 
 const ORDERED_STATUSES = [
   'deal_created',
   'contract_signed',
   'deposit_paid',
-  'lot_paid',
-  'transport_to_port',
-  'at_origin_port',
-  'loaded_on_vessel',
-  'in_transit',
-  'at_destination_port',
+  'car_purchased',
+  'eu_transit',
+  'at_border',
   'customs',
   'ready_for_pickup',
   'delivered',
 ];
 
+// Backward-compat: legacy ocean statuses get folded into the new road flow.
+// Older shipment documents in Mongo may still carry the old keys; map them
+// to the closest equivalent so the timeline still renders correctly.
+const LEGACY_STATUS_MAP = {
+  lot_paid:            'car_purchased',
+  transport_to_port:   'eu_transit',
+  at_origin_port:      'eu_transit',
+  loaded_on_vessel:    'eu_transit',
+  in_transit:          'eu_transit',
+  at_destination_port: 'at_border',
+  at_port:             'at_border',
+  picked_up:           'car_purchased',
+  customs_clearance:   'customs',
+};
+
+const normalizeStatus = (status) => LEGACY_STATUS_MAP[status] || status;
+
 const getStatusIndex = (status) => {
-  return ORDERED_STATUSES.indexOf(status);
+  return ORDERED_STATUSES.indexOf(normalizeStatus(status));
 };
 
 const getColorClasses = (color, isActive, isPast) => {
@@ -69,13 +83,12 @@ const getColorClasses = (color, isActive, isPast) => {
   }
   if (isActive) {
     const colors = {
-      gray: { bg: 'bg-gray-500', border: 'border-gray-500', text: 'text-gray-600', line: 'bg-gray-300' },
-      blue: { bg: 'bg-blue-500', border: 'border-blue-500', text: 'text-blue-600', line: 'bg-blue-300' },
-      green: { bg: 'bg-green-500', border: 'border-green-500', text: 'text-green-600', line: 'bg-green-300' },
+      gray:   { bg: 'bg-gray-500',   border: 'border-gray-500',   text: 'text-gray-600',   line: 'bg-gray-300' },
+      blue:   { bg: 'bg-blue-500',   border: 'border-blue-500',   text: 'text-blue-600',   line: 'bg-blue-300' },
+      green:  { bg: 'bg-green-500',  border: 'border-green-500',  text: 'text-green-600',  line: 'bg-green-300' },
       yellow: { bg: 'bg-yellow-500', border: 'border-yellow-500', text: 'text-yellow-600', line: 'bg-yellow-300' },
       orange: { bg: 'bg-orange-500', border: 'border-orange-500', text: 'text-orange-600', line: 'bg-orange-300' },
-      purple: { bg: 'bg-purple-500', border: 'border-purple-500', text: 'text-purple-600', line: 'bg-purple-300' },
-      red: { bg: 'bg-red-500', border: 'border-red-500', text: 'text-red-600', line: 'bg-red-300' },
+      red:    { bg: 'bg-red-500',    border: 'border-red-500',    text: 'text-red-600',    line: 'bg-red-300' },
     };
     return colors[color] || colors.gray;
   }
@@ -92,35 +105,31 @@ export function ShippingTimeline({ shipment }) {
   if (!shipment) return null;
 
   const currentIndex = getStatusIndex(shipment.currentStatus);
+  const originLabel      = shipment.originCountry      || shipment.originCity      || t('shipRouteOriginDefault');      // e.g. "Germany"
+  const destinationLabel = shipment.destinationCity    || shipment.destinationCountry || t('shipRouteDestinationDefault'); // e.g. "Minsk / Moscow"
 
   return (
     <div className="bg-white rounded-xl shadow-sm p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2">
-        <Ship className="h-5 w-5 text-blue-600" />
-        {t('adm3_2e6cb0efee')}
+        <Truck className="h-5 w-5 text-blue-600" />
+        {t('shipTimelineTitle')}
       </h3>
 
       {/* Main info */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
         <div className="bg-gray-50 rounded-lg p-3">
           <p className="text-xs text-gray-500 uppercase">VIN</p>
           <p className="font-mono text-sm font-medium">{shipment.vin}</p>
         </div>
-        {shipment.containerNumber && (
+        {shipment.carrier && (
           <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-xs text-gray-500 uppercase">{t('adm3_df7a6b700b')}</p>
-            <p className="font-mono text-sm font-medium">{shipment.containerNumber}</p>
-          </div>
-        )}
-        {shipment.vesselName && (
-          <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-xs text-gray-500 uppercase">{t('adm3_ae0d6313ed')}</p>
-            <p className="text-sm font-medium">{shipment.vesselName}</p>
+            <p className="text-xs text-gray-500 uppercase">{t('shipCarrierLabel')}</p>
+            <p className="text-sm font-medium">{shipment.carrier}</p>
           </div>
         )}
         {shipment.eta && (
           <div className="bg-blue-50 rounded-lg p-3">
-            <p className="text-xs text-blue-600 uppercase">{t('adm3_eb477b6c14')}</p>
+            <p className="text-xs text-blue-600 uppercase">{t('shipEtaLabel')}</p>
             <p className="text-sm font-medium text-blue-700">
               {new Date(shipment.eta).toLocaleDateString(getLocale())}
             </p>
@@ -128,37 +137,32 @@ export function ShippingTimeline({ shipment }) {
         )}
       </div>
 
-      {/* Route info */}
-      {(shipment.originPort || shipment.destinationPort) && (
-        <div className="flex items-center gap-4 mb-6 p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg">
-          <div className="text-center">
-            <MapPin className="h-5 w-5 text-blue-600 mx-auto" />
-            <p className="text-xs text-gray-500 mt-1">{t('adm3_dcb420e48a')}</p>
-            <p className="font-medium text-sm">{shipment.originPort || 'USA'}</p>
-          </div>
-          <div className="flex-1 border-t-2 border-dashed border-gray-300 relative">
-            <Ship className="absolute left-1/2 -translate-x-1/2 -top-3 h-6 w-6 text-blue-500 bg-white" />
-          </div>
-          <div className="text-center">
-            <MapPin className="h-5 w-5 text-green-600 mx-auto" />
-            <p className="text-xs text-gray-500 mt-1">{t('adm3_ddfe8953ba')}</p>
-            <p className="font-medium text-sm">{shipment.destinationPort || 'Ukraine'}</p>
-          </div>
+      {/* Route info — Europe → RU/BY road corridor */}
+      <div className="flex items-center gap-4 mb-6 p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg">
+        <div className="text-center">
+          <MapPin className="h-5 w-5 text-blue-600 mx-auto" />
+          <p className="text-xs text-gray-500 mt-1">{t('shipRouteFromLabel')}</p>
+          <p className="font-medium text-sm">{originLabel}</p>
         </div>
-      )}
+        <div className="flex-1 border-t-2 border-dashed border-gray-300 relative">
+          <Truck className="absolute left-1/2 -translate-x-1/2 -top-3 h-6 w-6 text-blue-500 bg-white" />
+        </div>
+        <div className="text-center">
+          <MapPin className="h-5 w-5 text-green-600 mx-auto" />
+          <p className="text-xs text-gray-500 mt-1">{t('shipRouteToLabel')}</p>
+          <p className="font-medium text-sm">{destinationLabel}</p>
+        </div>
+      </div>
 
       {/* Timeline */}
       <div className="relative">
-        {ORDERED_STATUSES.slice(0, -1).map((status, index) => {
+        {ORDERED_STATUSES.map((status, index) => {
           const config = STATUS_CONFIG[status];
           const isPast = index < currentIndex;
           const isActive = index === currentIndex;
           const isFuture = index > currentIndex;
           const colors = getColorClasses(config.color, isActive, isPast);
           const Icon = config.icon;
-
-          // Skip cancelled status in normal timeline
-          if (status === 'cancelled') return null;
 
           return (
             <motion.div
@@ -176,7 +180,7 @@ export function ShippingTimeline({ shipment }) {
                 >
                   <Icon className="h-4 w-4 text-white" />
                 </div>
-                {index < ORDERED_STATUSES.length - 2 && (
+                {index < ORDERED_STATUSES.length - 1 && (
                   <div className={`w-0.5 h-8 ${isPast ? 'bg-green-500' : 'bg-gray-200'}`} />
                 )}
               </div>
@@ -184,10 +188,10 @@ export function ShippingTimeline({ shipment }) {
                 <p className={`font-medium text-sm ${isActive ? colors.text : 'text-gray-700'}`}>
                   {t(config.labelKey)}
                 </p>
-                {isActive && shipment.currentPort && (
+                {isActive && shipment.currentLocation && (
                   <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                     <MapPin className="h-3 w-3" />
-                    {shipment.currentPort}
+                    {shipment.currentLocation}
                   </p>
                 )}
               </div>
@@ -196,7 +200,7 @@ export function ShippingTimeline({ shipment }) {
               )}
               {isActive && (
                 <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
-                  {t('adm3_5a6fea2ea1')}
+                  {t('shipStageActive')}
                 </span>
               )}
             </motion.div>
@@ -214,9 +218,9 @@ export function ShipmentEventsList({ events }) {
       <div className="bg-white rounded-xl shadow-sm p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
           <Clock className="h-5 w-5 text-gray-600" />
-          {t('adm3_ed33eca4cf')}
+          {t('shipEventsTitle')}
         </h3>
-        <p className="text-gray-500 text-center py-8">{t('adm3_3512d954eb')}</p>
+        <p className="text-gray-500 text-center py-8">{t('shipEventsEmpty')}</p>
       </div>
     );
   }
@@ -225,7 +229,7 @@ export function ShipmentEventsList({ events }) {
     <div className="bg-white rounded-xl shadow-sm p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
         <Clock className="h-5 w-5 text-gray-600" />
-        {t('adm3_ed33eca4cf')}
+        {t('shipEventsTitle')}
       </h3>
       <div className="space-y-4">
         {events.map((event, index) => (
@@ -255,7 +259,7 @@ export function ShipmentEventsList({ events }) {
                 )}
                 <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
-                  {new Date(event.eventDate).toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ru' ? 'bg-BG' : getLocale(), {
+                  {new Date(event.eventDate).toLocaleDateString(getLocale(), {
                     day: 'numeric',
                     month: 'short',
                     year: 'numeric',

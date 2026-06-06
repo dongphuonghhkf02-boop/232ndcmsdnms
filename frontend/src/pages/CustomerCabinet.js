@@ -28,7 +28,6 @@ import {
   SignOut,
   ArrowLeft,
   MapPin,
-  Anchor,
   Package,
   Phone,
   Envelope,
@@ -62,7 +61,6 @@ const NAV_ITEMS = [
   { path: 'invoices', labelKey: 'cab_nav_invoices', icon: Wallet },
   { path: 'shipping', labelKey: 'cab_nav_delivery', icon: Truck },
   { path: 'contracts', labelKey: 'cab_nav_contracts', icon: FileText },
-  { path: 'carfax', labelKey: 'cab_nav_carfax', icon: FileText },
   { path: 'notifications', labelKey: 'cab_nav_notifications', icon: Bell },
   { path: 'profile', labelKey: 'cab_nav_profile', icon: User },
 ];
@@ -1993,24 +1991,21 @@ export const CabinetShipping = () => {
             const expanded = expandedId === s.id;
             const liveUpdate =
               positionUpdate?.shipmentId === s.id ? positionUpdate : null;
-            // Derive current vessel/container from the active stage (falls back
-            // to top-level for legacy shipments).
-            const curStage = (s.stages || []).find((st) => st.id === s.currentStageId);
-            const curVessel = curStage?.vessel || s.vessel;
-            const curContainer = curStage?.container || s.container;
-            // Live status pill: 🟢 live / 🟡 estimated / 🔴 stale / ⚪ no-data
-            // Uses backend-computed trackingHealth (which accounts for > 3h staleness).
-            const src = s.trackingSource || s.currentPosition?.source;
+            // Active stage helpers — vessel / container fields removed since
+            // DM Auto delivers by road across Europe (no maritime leg).
+            // `s.location` (city / corridor segment) is shown below.
+            // Live status pill — kept only for "we have an update" / "no data"
+            // signal; we don't promise GPS-style live tracking on a road route.
             const health = s.trackingHealth;   // ok | estimated | stale | no_data
             const livePill = (() => {
               if (health === 'stale') {
                 return { dot: 'bg-rose-500 animate-pulse', text: t('adm3_3dcf35d5f8'), cls: 'bg-rose-50 text-rose-700 border-rose-200' };
               }
               if (health === 'ok') {
-                return { dot: 'bg-emerald-500 animate-pulse', text: 'Live', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+                return { dot: 'bg-emerald-500 animate-pulse', text: t('shipStageActive'), cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
               }
               if (health === 'estimated') {
-                return { dot: 'bg-amber-500', text: 'Estimated', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+                return { dot: 'bg-amber-500', text: t('shipEtaLabel'), cls: 'bg-amber-50 text-amber-700 border-amber-200' };
               }
               return { dot: 'bg-slate-400', text: t('adm3_ab301504ad'), cls: 'bg-slate-100 text-slate-600 border-slate-200' };
             })();
@@ -2045,7 +2040,7 @@ export const CabinetShipping = () => {
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${livePill.cls}`}
                         data-testid="live-pill"
-                        title={`Tracking source: ${src || 'unknown'}`}
+                        title={`Status: ${livePill.text}`}
                       >
                         <span className={`w-2 h-2 rounded-full ${livePill.dot}`} />
                         {livePill.text}
@@ -2058,29 +2053,18 @@ export const CabinetShipping = () => {
                     </div>
                   </div>
 
-                  {/* Vessel / container / region chips — CONTAINER-FIRST
-                      (клиенту важнее контейнер, чем название судна) */}
-                  {(curVessel?.name || curContainer?.number || s.location) && (
+                  {/* Current location chip — vessel / container chips removed
+                      with the maritime leg in 2026-06 (DM Auto delivers by
+                      road across the EU, no IMO / container number applies). */}
+                  {s.location && (
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                      {curContainer?.number && (
-                        <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-800 border border-indigo-100 rounded-full px-2 py-0.5 font-mono">
-                          📦 {curContainer.number}
-                        </span>
-                      )}
-                      {curVessel?.name && (
-                        <span className="inline-flex items-center gap-1 bg-sky-50 text-sky-800 border border-sky-100 rounded-full px-2 py-0.5 font-medium">
-                          ⚓ {curVessel.name}
-                        </span>
-                      )}
-                      {s.location && (
-                        <span className="inline-flex items-center gap-1 bg-zinc-50 text-zinc-700 border border-zinc-200 rounded-full px-2 py-0.5">
-                          📍 {s.location}
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-1 bg-zinc-50 text-zinc-700 border border-zinc-200 rounded-full px-2 py-0.5">
+                        📍 {s.location}
+                      </span>
                     </div>
                   )}
 
-                  {/* Emotional status line -- "Автомобіль в Атлантичному океані" */}
+                  {/* Emotional status line (e.g. "Авто в пути по Польше") */}
                   {s.emotionalText && (
                     <div className="mt-2 text-sm text-zinc-700 italic">
                       {s.emotionalText}
@@ -2099,16 +2083,16 @@ export const CabinetShipping = () => {
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-                    {s.originPort && (
+                    {(s.originCountry || s.originCity || s.originPort) && (
                       <div>
-                        <div className="text-xs text-[#71717A]">{t('adm_from_where')}</div>
-                        <div className="text-sm">{s.originPort}</div>
+                        <div className="text-xs text-[#71717A]">{t('shipRouteFromLabel')}</div>
+                        <div className="text-sm">{s.originCountry || s.originCity || s.originPort}</div>
                       </div>
                     )}
-                    {s.destinationPort && (
+                    {(s.destinationCity || s.destinationCountry || s.destinationPort) && (
                       <div>
-                        <div className="text-xs text-[#71717A]">{t('adm_where_to')}</div>
-                        <div className="text-sm">{s.destinationPort}</div>
+                        <div className="text-xs text-[#71717A]">{t('shipRouteToLabel')}</div>
+                        <div className="text-sm">{s.destinationCity || s.destinationCountry || s.destinationPort}</div>
                       </div>
                     )}
                     {(s.liveEta || s.estimatedArrivalDate) && (

@@ -172,7 +172,6 @@ import {
   CabinetTimeline,
   CabinetProfile,
   CabinetNotifications,
-  CabinetCarfax,
   CabinetContracts,
   CabinetInvoices,
   CabinetShipping
@@ -186,7 +185,6 @@ import ComparePage from './pages/cabinet/ComparePage';
 import SharedCarsPage from './pages/cabinet/SharedCarsPage';
 import HistoryPage from './pages/cabinet/HistoryPage';
 import HistoryReportsPage from './pages/cabinet/HistoryReportsPage';
-import CarfaxPage from './pages/cabinet/CarfaxPage';
 import ManagerCallsPage from './pages/manager/ManagerCallsPage';
 import MissedCallsBoard from './pages/manager/MissedCallsBoard';
 import ManagerTasksPage from './pages/manager/ManagerTasksPage';
@@ -498,7 +496,6 @@ function App() {
             <Route path="/cabinet/compare" element={<ComparePage />} />
             <Route path="/cabinet/history" element={<HistoryPage />} />
             <Route path="/cabinet/history-reports" element={<HistoryReportsPage />} />
-            <Route path="/cabinet/carfax" element={<CarfaxPage />} />
             <Route path="/cabinet/invoices" element={<InvoicesPage />} />
             <Route path="/cabinet/contracts" element={<ContractsPage />} />
             <Route path="/cabinet/shipping" element={<ShippingPage />} />
@@ -717,7 +714,6 @@ function App() {
               <Route path="orders" element={<CabinetOrders />} />
               <Route path="orders/:dealId" element={<CabinetOrderDetails />} />
               <Route path="deposits" element={<CabinetDeposits />} />
-              <Route path="carfax" element={<CabinetCarfax />} />
               <Route path="contracts" element={<CabinetContracts />} />
               <Route path="invoices" element={<CabinetInvoices />} />
               <Route path="payment-success" element={<PaymentSuccessPage />} />

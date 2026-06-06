@@ -3278,50 +3278,37 @@ async def _seed_staff_from_env():
     # baked in so a redeployed container without `.env` still has working auth.
     # Override at runtime via the corresponding BIBI_* env vars below.
     #
-    # Project has exactly FOUR roles total: {admin, team_lead, manager, user}.
-    # There is no "owner" or "master_admin" — admin@bibi.cars is the top-level
-    # administrator. `master_admin` is kept in security.py only as a legacy
-    # alias so old tokens/rows keep working; new code should use `admin`.
+    # Project is reduced to a single operator role:
+    #   • admin (master) — single top-level account, the only seeded staff.
+    #   • user (customer) — public customers, created via /api/auth/register.
+    # The intermediate `manager` and `team_lead` roles were removed in
+    # 2026-06 per business simplification — DM Auto operates with one admin.
     DEFAULTS = {
         "admin": {
             "email": "admin@bibi.cars",
             "password": "Jp3FS_7ZuE2bhHp7rFkJm9B9T_TeiHxu",
             "label": "Admin",
         },
-        "manager": {
-            "email": "manager@bibi.cars",
-            # NOTE 2026-05-25: the password policy (>=8 chars, upper+lower+digit+
-            # special) applies ONLY to /api/auth/change-password — i.e. when a
-            # user *changes* their password. Pre-existing seeded passwords are
-            # not blocked by it, so we keep this legacy alphanumeric value so
-            # the operator can still log in with the historical credential.
-            # If you rotate it via the UI, the new value must comply with the
-            # policy.
-            "password": "dFbYnse0L59DBE16Mn4kT6cCRaNBZFQR",
-            "label": "Manager",
-        },
-        "team_lead": {
-            "email": "teamlead@bibi.cars",
-            "password": "txXNMkj-lS2w1nv482aLlvKWuk9Y9eKE",
-            "label": "Team Lead",
-        },
     }
 
-    # Hard cleanup: remove any stray "owner" / "master_admin" account — project
-    # never had an owner role, and `admin` is now the canonical top role.
+    # Hard cleanup: remove any stray "owner" / "master_admin" / "manager" /
+    # "team_lead" accounts. Project never had an owner role, and the two
+    # intermediate roles were retired — `admin` is now the only operator role.
     try:
         await db.staff.delete_many({"$or": [
             {"role": "owner"},
             {"email": "owner@bibi.cars"},
+            {"role": "manager"},
+            {"role": "team_lead"},
+            {"email": "manager@bibi.cars"},
+            {"email": "teamlead@bibi.cars"},
         ]})
     except Exception as _e:
-        logger.warning(f"[STARTUP] could not purge stray owner account: {_e}")
+        logger.warning(f"[STARTUP] could not purge stray staff accounts: {_e}")
 
     # ── Layer 2 · Env overrides (optional) ───────────────────────────────────
     env_map = {
         "admin":        ("BIBI_ADMIN_EMAIL",     "BIBI_ADMIN_PASSWORD"),
-        "manager":      ("BIBI_MANAGER_EMAIL",   "BIBI_MANAGER_PASSWORD"),
-        "team_lead":    ("BIBI_TEAM_LEAD_EMAIL", "BIBI_TEAM_LEAD_PASSWORD"),
     }
 
     seeds = []

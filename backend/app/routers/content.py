@@ -332,18 +332,24 @@ DEFAULT_SITE_INFO: Dict[str, Any] = {
             {
                 "id": "faq-5",
                 "enabled": True,
-                "question_en": "How can I track my order?",
-                "question_ru": "Как отследить заказ?",
+                "question_en": "How will I know what is happening with my order?",
+                "question_ru": "Как я узнаю, что происходит с моим заказом?",
                 "answer_en": (
-                    "<p>Every DM Auto client gets a <strong>personal cabinet</strong> with real-time "
-                    "milestones: purchased → loaded → in transit across the EU → at the border → "
-                    "customs → delivered. Notifications are sent at every stage via email, Viber and "
-                    "Telegram.</p>"
+                    "<p>Your DM Auto manager is in touch personally and updates you whenever the "
+                    "status of your order changes — purchased in Europe, in transit across the EU, "
+                    "at the RU / BY border, in customs clearance, ready for handover. The same "
+                    "stages are visible in your <strong>personal cabinet</strong>, plus we send you "
+                    "notifications via email, Viber and Telegram. We do not promise GPS-style live "
+                    "tracking — the road delivery from Europe is short (a couple of weeks) and each "
+                    "checkpoint is confirmed by our logistics team manually.</p>"
                 ),
                 "answer_ru": (
-                    "<p>Каждый клиент DM Auto получает <strong>личный кабинет</strong> со статусами "
-                    "в реальном времени: выкуплен → погружен → в пути по ЕС → на границе → таможня → "
-                    "доставлен. Уведомления приходят на email, Viber и Telegram на каждом этапе.</p>"
+                    "<p>Ваш менеджер DM Auto на связи лично и сообщает каждый раз, когда меняется "
+                    "статус заказа — выкуплено в Европе, в пути по ЕС, на границе РФ/РБ, на "
+                    "растаможке, готово к выдаче. Те же этапы видны в <strong>личном кабинете</strong>, "
+                    "плюс мы отправляем уведомления на email, Viber и Telegram. Мы не обещаем GPS-"
+                    "трекинг в реальном времени — доставка по суше из Европы занимает всего пару "
+                    "недель, и каждый этап подтверждается нашими логистами вручную.</p>"
                 ),
             },
         ],

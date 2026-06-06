@@ -385,7 +385,7 @@ async def ensure_customer_seed(customer_id: str):
             'status': 'in_transit',
             'clientPrice': 58400,
             'auctionPrice': 42000,
-            'auctionName': 'Copart',
+            'auctionName': 'Mobile.de',
             'auctionDate': (now - timedelta(days=22)).isoformat(),
             'brand': 'BMW',
             'model': 'X5 xDrive40i',
@@ -414,7 +414,7 @@ async def ensure_customer_seed(customer_id: str):
             'status': 'delivered',
             'clientPrice': 34900,
             'auctionPrice': 24500,
-            'auctionName': 'IAAI',
+            'auctionName': 'BCA Europe',
             'auctionDate': (now - timedelta(days=88)).isoformat(),
             'brand': 'Tesla',
             'model': 'Model 3 Long Range',
@@ -444,7 +444,7 @@ async def ensure_customer_seed(customer_id: str):
             'status': 'contract_pending',
             'clientPrice': 64200,
             'auctionPrice': 48500,
-            'auctionName': 'Copart',
+            'auctionName': 'Autobid.de',
             'auctionDate': (now + timedelta(days=3)).isoformat(),
             'brand': 'Audi',
             'model': 'Q7 Premium Plus',
@@ -473,7 +473,7 @@ async def ensure_customer_seed(customer_id: str):
             'status': 'auction_won',
             'clientPrice': 71800,
             'auctionPrice': 54300,
-            'auctionName': 'IAAI',
+            'auctionName': 'Mobile.de',
             'auctionDate': (now - timedelta(days=1)).isoformat(),
             'brand': 'Mercedes-Benz',
             'model': 'GLE 450',
@@ -498,40 +498,20 @@ async def ensure_customer_seed(customer_id: str):
         d['customerId'] = customer_id
         await _db().deals.update_one({'id': d['id']}, {'$setOnInsert': d}, upsert=True)
 
-    # 3. Shipments — одна активная (BMW, real live vessel) + одна доставленная (Tesla) + одна у порту (Mercedes)
-    # NOTE: BMW uses a REAL vessel (CMA CGM HARMONY, MMSI 256849000) which is
-    # regularly present in VesselFinder data. This makes the live-tracking flow
-    # work end-to-end in the customer cabinet as soon as VF cookies are synced.
-    REAL_VESSEL = {
-        'name': 'CMA CGM HARMONY',
-        'mmsi': '256849000',
-        'imo': None,
-        'boundAt': now,
-    }
+    # 3. Shipments — Europe → RU/BY road delivery.
+    #   • BMW X5      — Hamburg → Minsk          (eu_transit)
+    #   • Tesla M3    — Berlin → Moscow          (delivered)
+    #   • Mercedes GLE — Vilnius hub → Brest border (at_border, awaiting customs)
+    # Maritime fields (vessel, container, originPort/destinationPort) are kept
+    # in the document for backward-compat with old client code paths but set
+    # to None so they no longer render in the cabinet.
+
     ship_id_bmw = f"ship_{customer_id}_1"
     existing_bmw = await _db().shipments.find_one({'id': ship_id_bmw})
-    # One-time migration: replace the old fake vessel with the real one so
-    # existing seeded accounts get live tracking too.
-    if existing_bmw and (existing_bmw.get('vessel') or {}).get('mmsi') != REAL_VESSEL['mmsi']:
-        # Update top-level vessel AND the vessel stage inside stages[]
-        stage_vessel_clean = {k: v for k, v in REAL_VESSEL.items() if k != 'boundAt'}
-        set_ops = {
-            'vessel': REAL_VESSEL,
-            'trackingActive': True,
-            'trackingSource': existing_bmw.get('trackingSource') or 'simulated',
-            'updatedAt': now,
-        }
-        stages_list = existing_bmw.get('stages') or []
-        for idx, st in enumerate(stages_list):
-            if (st or {}).get('type') == 'vessel':
-                set_ops[f'stages.{idx}.vessel'] = stage_vessel_clean
-        await _db().shipments.update_one({'id': ship_id_bmw}, {'$set': set_ops})
     if not existing_bmw:
-        origin = {'name': 'Newark, NJ', 'lat': 40.687, 'lng': -74.172}
-        destination = {'name': 'Odesa, UA', 'lat': 46.4825, 'lng': 30.7233}
+        origin = {'name': 'Hamburg, DE', 'lat': 53.5511, 'lng': 9.9937}
+        destination = {'name': 'Minsk, BY', 'lat': 53.9006, 'lng': 27.5590}
         route = generate_route(origin, destination)
-        # Atomic upsert: if another concurrent request already inserted this
-        # shipment between our find_one() and this call, we just no-op.
         await _db().shipments.update_one(
             {'id': ship_id_bmw},
             {'$setOnInsert': {
@@ -541,26 +521,26 @@ async def ensure_customer_seed(customer_id: str):
                 'managerId': 'mgr_001',
                 'vin': 'WBAJA7C52KWW12345',
                 'vehicleTitle': 'BMW X5 xDrive40i 2023',
-                'containerNumber': 'MSCU7894512',
-                'carrier': 'CMA CGM',
-                'vessel': REAL_VESSEL,
-                'status': 'in_transit',
+                'carrier': 'AsstrA Logistics',
+                'status': 'eu_transit',
                 'origin': origin,
                 'destination': destination,
                 'route': route,
-                'currentPosition': {**origin, 'source': 'simulated'},
+                'currentPosition': {**origin, 'source': 'manual'},
                 'progress': 0.35,
                 'lastEventProgress': 0.2,
-                'originPort': 'Newark, NJ',
-                'destinationPort': 'Odesa, UA',
-                'estimatedPickupDate': (now - timedelta(days=22)).isoformat(),
-                'estimatedDepartureDate': (now - timedelta(days=18)).isoformat(),
-                'estimatedArrivalDate': (now + timedelta(days=14)).isoformat(),
-                'estimatedDeliveryDate': (now + timedelta(days=18)).isoformat(),
-                'trackingActive': True,
-                'trackingSource': 'simulated',
-                'liveEta': (now + timedelta(days=14)).isoformat().replace('+00:00', 'Z'),
-                'created_at': now - timedelta(days=22),
+                'originCountry': 'Germany',
+                'originCity': 'Hamburg',
+                'destinationCountry': 'Belarus',
+                'destinationCity': 'Minsk',
+                'estimatedPickupDate': (now - timedelta(days=8)).isoformat(),
+                'estimatedDepartureDate': (now - timedelta(days=6)).isoformat(),
+                'estimatedArrivalDate': (now + timedelta(days=5)).isoformat(),
+                'estimatedDeliveryDate': (now + timedelta(days=7)).isoformat(),
+                'trackingActive': False,
+                'trackingSource': 'manual',
+                'liveEta': (now + timedelta(days=5)).isoformat().replace('+00:00', 'Z'),
+                'created_at': now - timedelta(days=10),
             }},
             upsert=True,
         )
@@ -575,33 +555,33 @@ async def ensure_customer_seed(customer_id: str):
             'managerId': 'mgr_001',
             'vin': '5YJ3E1EB5NF123456',
             'vehicleTitle': 'Tesla Model 3 Long Range 2022',
-            'containerNumber': 'HLCU4512378',
-            'carrier': 'Hapag-Lloyd',
-            'vessel': {'imo': '9320626', 'name': 'HANOVER BRIDGE'},
+            'carrier': 'Girteka Logistics',
             'status': 'delivered',
-            'origin': {'name': 'Long Beach, CA', 'lat': 33.77, 'lng': -118.19},
-            'destination': {'name': 'Odesa, UA', 'lat': 46.4825, 'lng': 30.7233},
-            'route': generate_route({'lat': 33.77, 'lng': -118.19, 'name': 'Long Beach, CA'},
-                                    {'lat': 46.4825, 'lng': 30.7233, 'name': 'Odesa, UA'}),
-            'currentPosition': {'lat': 46.4825, 'lng': 30.7233, 'source': 'delivered'},
+            'origin': {'name': 'Berlin, DE', 'lat': 52.5200, 'lng': 13.4050},
+            'destination': {'name': 'Moscow, RU', 'lat': 55.7558, 'lng': 37.6173},
+            'route': generate_route({'lat': 52.5200, 'lng': 13.4050, 'name': 'Berlin, DE'},
+                                    {'lat': 55.7558, 'lng': 37.6173, 'name': 'Moscow, RU'}),
+            'currentPosition': {'lat': 55.7558, 'lng': 37.6173, 'source': 'delivered'},
             'progress': 1.0,
             'lastEventProgress': 1.0,
-            'originPort': 'Long Beach, CA',
-            'destinationPort': 'Odesa, UA',
+            'originCountry': 'Germany',
+            'originCity': 'Berlin',
+            'destinationCountry': 'Russia',
+            'destinationCity': 'Moscow',
             'estimatedArrivalDate': (now - timedelta(days=12)).isoformat(),
             'actualArrivalDate': (now - timedelta(days=10)).isoformat(),
             'deliveredDate': (now - timedelta(days=7)).isoformat(),
             'trackingActive': False,
             'trackingSource': 'delivered',
             'liveEta': None,
-            'created_at': now - timedelta(days=75),
+            'created_at': now - timedelta(days=35),
         }},
         upsert=True,
     )
 
     ship_id_merc = f"ship_{customer_id}_3"
-    origin_m = {'name': 'Houston, TX', 'lat': 29.75, 'lng': -95.36}
-    destination_m = {'name': 'Klaipeda, LT', 'lat': 55.71, 'lng': 21.13}
+    origin_m = {'name': 'Vilnius, LT', 'lat': 54.6872, 'lng': 25.2797}
+    destination_m = {'name': 'Brest, BY', 'lat': 52.0976, 'lng': 23.7341}
     await _db().shipments.update_one(
         {'id': ship_id_merc},
         {'$setOnInsert': {
@@ -611,38 +591,37 @@ async def ensure_customer_seed(customer_id: str):
             'managerId': 'mgr_001',
             'vin': '4JGFB5KB4PB098765',
             'vehicleTitle': 'Mercedes-Benz GLE 450 2023',
-            'containerNumber': 'CMAU9812345',
-            'carrier': 'CMA CGM',
-            'vessel': {'imo': '9454436', 'name': 'CMA CGM MARCO POLO'},
-            'status': 'at_port',
+            'carrier': 'Hegelmann Transporte',
+            'status': 'at_border',
             'origin': origin_m,
             'destination': destination_m,
             'route': generate_route(origin_m, destination_m),
-            'currentPosition': {**destination_m, 'source': 'simulated'},
-            'progress': 0.95,
-            'lastEventProgress': 0.8,
-            'originPort': 'Houston, TX',
-            'destinationPort': 'Klaipeda, LT',
+            'currentPosition': {**destination_m, 'source': 'manual'},
+            'progress': 0.85,
+            'lastEventProgress': 0.7,
+            'originCountry': 'Lithuania',
+            'originCity': 'Vilnius',
+            'destinationCountry': 'Belarus',
+            'destinationCity': 'Brest (border)',
             'estimatedArrivalDate': (now - timedelta(days=1)).isoformat(),
-            'estimatedDeliveryDate': (now + timedelta(days=6)).isoformat(),
-            'trackingActive': True,
-            'trackingSource': 'simulated',
-            'liveEta': (now + timedelta(days=6)).isoformat().replace('+00:00', 'Z'),
-            'created_at': now - timedelta(days=14),
+            'estimatedDeliveryDate': (now + timedelta(days=3)).isoformat(),
+            'trackingActive': False,
+            'trackingSource': 'manual',
+            'liveEta': (now + timedelta(days=3)).isoformat().replace('+00:00', 'Z'),
+            'created_at': now - timedelta(days=8),
         }},
         upsert=True,
     )
 
-    # 3b. Shipment events for timeline
+    # 3b. Shipment events for timeline — Europe → RU/BY narrative.
     events_to_seed = [
-        (ship_id_bmw, 'loaded_on_vessel', '📦 Завантажено на судно MSC OSCAR', 'Newark, NJ', -18, 0.05),
-        (ship_id_bmw, 'departed', '🚢 Відплив з порту Newark', 'Newark, NJ', -17, 0.1),
-        (ship_id_bmw, 'position_update', '🌊 Атлантичний океан', 'Atlantic Ocean', -10, 0.25),
-        (ship_id_tesla, 'delivered', '✅ Автомобіль отримано', 'Odesa, UA', -7, 1.0),
-        (ship_id_tesla, 'customs_cleared', '📋 Митниця пройдена', 'Odesa, UA', -9, 0.95),
-        (ship_id_tesla, 'arrived_at_port', '⚓ Прибуття в порт', 'Odesa, UA', -10, 0.9),
-        (ship_id_merc, 'arrived_at_port', '⚓ Прибуття в порт Клайпеда', 'Klaipeda, LT', -1, 0.95),
-        (ship_id_merc, 'unloading', '🏗️ Розвантаження', 'Klaipeda, LT', 0, 0.95),
+        (ship_id_bmw,   'car_purchased', '✅ Авто выкуплено в Гамбурге',          'Hamburg, DE',     -10, 0.10),
+        (ship_id_bmw,   'eu_transit',    '🚚 В пути по ЕС (Польша)',              'Warsaw, PL',       -3, 0.35),
+        (ship_id_tesla, 'delivered',     '✅ Автомобиль передан клиенту',         'Moscow, RU',       -7, 1.00),
+        (ship_id_tesla, 'customs',       '📋 Таможня пройдена в Смоленске',       'Smolensk, RU',     -9, 0.95),
+        (ship_id_tesla, 'at_border',     '🚧 На границе РФ',                      'Smolensk border',  -10, 0.90),
+        (ship_id_merc,  'at_border',     '🚧 На границе РБ, Брест',               'Brest, BY',        -1, 0.85),
+        (ship_id_merc,  'customs',       '📋 Растаможка в Бресте',                'Brest, BY',         0, 0.90),
     ]
     for (sid, etype, title, loc, day_offset, progress) in events_to_seed:
         evt_key = f"evt_{sid}_{etype}"

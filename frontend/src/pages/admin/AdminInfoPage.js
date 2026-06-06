@@ -353,9 +353,9 @@ export default function AdminInfoPage() {
         id: `faq-${Date.now()}`,
         enabled: true,
         question_en: '',
-        question_bg: '',
+        question_ru: '',
         answer_en: '',
-        answer_bg: '',
+        answer_ru: '',
       });
       return { ...prev, faq: { ...(prev?.faq || { enabled: true }), items } };
     });
@@ -1634,14 +1634,14 @@ function FAQEditor({ data, updateFaq, updateFaqItem, addFaqItem, removeFaqItem, 
               data-testid="info-faq-title-en"
             />
           </Field>
-          <Field label="Section title (BG)">
+          <Field label="Section title (RU)">
             <input
               type="text"
-              value={data?.faq?.title_bg || ''}
-              onChange={(e) => updateFaq('title_bg', e.target.value)}
+              value={data?.faq?.title_ru || ''}
+              onChange={(e) => updateFaq('title_ru', e.target.value)}
               className={inputCls}
               placeholder={t('adm_frequently_asked_questions')}
-              data-testid="info-faq-title-bg"
+              data-testid="info-faq-title-ru"
             />
           </Field>
         </div>
@@ -1686,7 +1686,7 @@ function FAQEditor({ data, updateFaq, updateFaqItem, addFaqItem, removeFaqItem, 
                       {idx + 1}
                     </span>
                     <span className="text-[13px] font-semibold text-[#18181B] truncate">
-                      {item.question_en || item.question_bg || <em className="text-[#A1A1AA] font-normal">{t('untitledQuestion')}</em>}
+                      {item.question_en || item.question_ru || item.question_bg || <em className="text-[#A1A1AA] font-normal">{t('untitledQuestion')}</em>}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
@@ -1723,13 +1723,13 @@ function FAQEditor({ data, updateFaq, updateFaqItem, addFaqItem, removeFaqItem, 
                         data-testid={`info-faq-q-en-${idx}`}
                       />
                     </Field>
-                    <Field label="Question (BG)">
+                    <Field label="Question (RU)">
                       <input
                         type="text"
-                        value={item.question_bg || ''}
-                        onChange={(e) => updateFaqItem(idx, { question_bg: e.target.value })}
+                        value={item.question_ru || ''}
+                        onChange={(e) => updateFaqItem(idx, { question_ru: e.target.value })}
                         className={inputCls}
-                        data-testid={`info-faq-q-bg-${idx}`}
+                        data-testid={`info-faq-q-ru-${idx}`}
                       />
                     </Field>
                   </div>
@@ -1747,12 +1747,12 @@ function FAQEditor({ data, updateFaq, updateFaqItem, addFaqItem, removeFaqItem, 
                   </div>
 
                   <div>
-                    <span className="block text-[12px] font-semibold text-[#52525B] mb-1.5 uppercase tracking-wider">Answer (BG)</span>
+                    <span className="block text-[12px] font-semibold text-[#52525B] mb-1.5 uppercase tracking-wider">Answer (RU)</span>
                     <div className="bibi-admin-quill">
                       <ReactQuill
                         theme="snow"
-                        value={item.answer_bg || ''}
-                        onChange={(v) => updateFaqItem(idx, { answer_bg: v })}
+                        value={item.answer_ru || ''}
+                        onChange={(v) => updateFaqItem(idx, { answer_ru: v })}
                         modules={quillModules}
                       />
                     </div>

@@ -28,16 +28,17 @@ const API_URL = process.env.REACT_APP_BACKEND_URL || "";
 const FALLBACK_FAQ = {
   enabled: true,
   title_en: "FAQ",
-  title_ru: "Часто задаваемые вопросы",
+  title_ru: "FAQ",
   items: [
     {
       id: "faq-1",
       enabled: true,
-      question_en: "How to choose and buy a car from Germany?",
-      question_ru: "Как выбрать и купить автомобиль из Германии?",
+      question_en: "How to choose and buy a car from Europe?",
+      question_ru: "Как выбрать и купить автомобиль из Европы?",
       answer_en:
-        "<p>To choose and buy a car from Germany, follow these basic steps:</p><ol><li>Set your budget – include car price, auction fees, EU road transport, customs and registration.</li><li>Pick a platform – popular options are Mobile.de, BCA Europe and Autobid.de.</li><li>Check the car history – use AutoDNA or Mobile.de VIN reports.</li><li>Choose a reliable broker – they handle bidding, paperwork and MILD logistics.</li><li>Arrange road transport and customs clearance – delivery across the EU usually takes 1–3 weeks.</li><li>Register the car in your country.</li></ol>",
-      answer_ru: "",
+        "<p>Agree on the budget, pick a source (Mobile.de, BCA Europe, Autobid.de or direct EU dealers), check the VIN history — and let DM Auto handle bidding, payment, EU road transport, customs clearance in Brest / Smolensk and door-to-door delivery in Russia or Belarus. You only place a small advance to lock in the order.</p>",
+      answer_ru:
+        "<p>Согласуйте бюджет, выберите площадку (Mobile.de, BCA Europe, Autobid.de или прямые дилеры ЕС), проверьте историю по VIN — а DM Auto возьмёт на себя торги, оплату, доставку по ЕС, растаможку в Бресте/Смоленске и передачу авто «до двери» в РФ или РБ. От вас — только небольшой аванс, чтобы зафиксировать заказ.</p>",
     },
   ],
 };

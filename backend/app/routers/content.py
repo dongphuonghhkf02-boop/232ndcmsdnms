@@ -230,110 +230,120 @@ DEFAULT_SITE_INFO: Dict[str, Any] = {
     "faq": {
         "enabled": True,
         "title_en": "FAQ",
-        "title_bg": "Често задавани въпроси",
+        "title_ru": "FAQ",
         "items": [
             {
                 "id": "faq-1",
                 "enabled": True,
-                "question_en": "How to choose and buy a car from America?",
-                "question_bg": "Как да изберете и купите автомобил от Америка?",
+                "question_en": "How to choose and buy a car from Europe?",
+                "question_ru": "Как выбрать и купить автомобиль из Европы?",
                 "answer_en": (
-                    "<p>To choose and buy a car from the USA, follow these basic steps:</p>"
+                    "<p>To order a car from Europe with DM Auto, just follow these steps:</p>"
                     "<ol>"
-                    "<li>Set your budget – include car price, auction fees, delivery, customs, and repairs.</li>"
-                    "<li>Pick a platform – popular options are Copart and IAAI.</li>"
-                    "<li>Check the car history – use Carfax or AutoCheck.</li>"
-                    "<li>Choose a reliable broker – they handle bidding, documents, and shipping.</li>"
-                    "<li>Arrange delivery and customs clearance – shipping usually takes 4–8 weeks.</li>"
-                    "<li>Repair and register the car in your country.</li>"
+                    "<li>Agree on the budget — vehicle price, auction / dealer fees, EU road transport, customs in RU / BY and registration.</li>"
+                    "<li>Pick a source — Mobile.de, BCA Europe, Autobid.de or direct dealers in Germany, Poland, Lithuania, Czechia.</li>"
+                    "<li>Check the history — every lot comes with an AutoDNA or Mobile.de VIN report and photos.</li>"
+                    "<li>We handle bidding & paperwork — DM Auto buys every car from its own capital; you only place a small advance to lock in the order.</li>"
+                    "<li>Logistics — consolidation at our hub in Lithuania / Poland, auto-carrier or container up to the RU / BY border.</li>"
+                    "<li>Customs & delivery — clearance in Brest / Smolensk and door-to-door delivery to your city.</li>"
                     "</ol>"
                 ),
-                "answer_bg": (
-                    "<p>За да изберете и купите автомобил от САЩ, следвайте тези основни стъпки:</p>"
+                "answer_ru": (
+                    "<p>Чтобы заказать авто из Европы через DM Auto, достаточно пройти эти шаги:</p>"
                     "<ol>"
-                    "<li>Определете бюджета си – включете цена, такси на търга, доставка, мита и ремонт.</li>"
-                    "<li>Изберете платформа – популярни са Copart и IAAI.</li>"
-                    "<li>Проверете историята на автомобила – чрез Carfax или AutoCheck.</li>"
-                    "<li>Изберете надежден брокер – той се грижи за наддаването, документите и транспорта.</li>"
-                    "<li>Уредете доставка и митническо оформяне – обикновено отнема 4–8 седмици.</li>"
-                    "<li>Ремонтирайте и регистрирайте автомобила в България.</li>"
+                    "<li>Согласуйте бюджет — стоимость авто, аукционные/дилерские сборы, доставка по ЕС, растаможка в РФ/РБ и постановка на учёт.</li>"
+                    "<li>Выберите площадку — Mobile.de, BCA Europe, Autobid.de или прямые дилеры Германии, Польши, Литвы, Чехии.</li>"
+                    "<li>Проверьте историю — на каждый лот мы прикладываем отчёт AutoDNA или Mobile.de VIN-report и фото осмотра.</li>"
+                    "<li>Доверьте нам торги и документы — DM Auto выкупает авто из собственных средств, от вас только небольшой аванс, чтобы зафиксировать заказ.</li>"
+                    "<li>Логистика — консолидация на нашем хабе в Литве/Польше, автовоз или контейнер до границы РФ/РБ.</li>"
+                    "<li>Таможня и доставка — растаможка в Бресте/Смоленске и доставка «до двери» в ваш город.</li>"
                     "</ol>"
                 ),
             },
             {
                 "id": "faq-2",
                 "enabled": True,
-                "question_en": "Where do you ship to?",
-                "question_bg": "Къде доставяте?",
+                "question_en": "Where do you deliver?",
+                "question_ru": "Куда вы доставляете?",
                 "answer_en": (
-                    "<p>We deliver vehicles worldwide. Our primary destinations include Bulgaria, "
-                    "Ukraine, Romania, Moldova and other EU countries. Door-to-door and port-to-port "
-                    "options are available — final delivery method is confirmed during order processing.</p>"
+                    "<p>Our primary destinations are <strong>Belarus</strong> (Minsk, Brest, Gomel, "
+                    "Vitebsk, Grodno, Mogilev and regions) and <strong>Russia</strong> (Moscow, "
+                    "St. Petersburg, Kaliningrad and any region). On request we also deliver to "
+                    "Kazakhstan, Georgia and Armenia. Turnkey delivery includes customs clearance "
+                    "and handover with the full set of documents.</p>"
                 ),
-                "answer_bg": (
-                    "<p>Доставяме автомобили по целия свят. Основните дестинации са България, "
-                    "Украйна, Румъния, Молдова и други страни от ЕС. Възможни са доставки от врата до "
-                    "врата и от пристанище до пристанище — методът се уточнява при обработката на поръчката.</p>"
+                "answer_ru": (
+                    "<p>Основные направления — <strong>Беларусь</strong> (Минск, Брест, Гомель, "
+                    "Витебск, Гродно, Могилёв и регионы) и <strong>Россия</strong> (Москва, "
+                    "Санкт-Петербург, Калининград и любые регионы). По запросу — Казахстан, "
+                    "Грузия, Армения. Доставка «под ключ» с растаможкой и передачей авто с полным "
+                    "пакетом документов.</p>"
                 ),
             },
             {
                 "id": "faq-3",
                 "enabled": True,
-                "question_en": "How long will it take for my order to arrive?",
-                "question_bg": "Колко време ще отнеме доставката?",
+                "question_en": "How long will it take for my car to arrive?",
+                "question_ru": "Сколько времени занимает доставка?",
                 "answer_en": (
-                    "<p>Average end-to-end timeline is <strong>4–8 weeks</strong> from the moment of "
-                    "winning the auction:</p>"
+                    "<p>Typical end-to-end timeline is <strong>2–5 weeks</strong> from purchase "
+                    "to handover:</p>"
                     "<ol>"
-                    "<li>Auction → US warehouse: 3–7 days.</li>"
-                    "<li>Inland transport to the port: 7–14 days.</li>"
-                    "<li>Ocean freight: 18–30 days (Atlantic) / 35–45 days (Pacific).</li>"
-                    "<li>Customs clearance + final delivery: 5–10 days.</li>"
+                    "<li>Buy-out at dealer / auction — 1–3 days.</li>"
+                    "<li>Road transport across the EU to the consolidation hub — 3–7 days.</li>"
+                    "<li>Transfer to the RU / BY border — 5–10 days.</li>"
+                    "<li>Customs clearance (Brest / Smolensk) — 2–5 days.</li>"
+                    "<li>Delivery and handover to the client — 1–2 days.</li>"
                     "</ol>"
+                    "<p>Every checkpoint is visible live in your personal cabinet.</p>"
                 ),
-                "answer_bg": (
-                    "<p>Средното време от край до край е <strong>4–8 седмици</strong> от момента на "
-                    "спечелване на търга:</p>"
+                "answer_ru": (
+                    "<p>Стандартный срок от выкупа до выдачи ключей — <strong>2–5 недель</strong>:</p>"
                     "<ol>"
-                    "<li>Търг → склад в САЩ: 3–7 дни.</li>"
-                    "<li>Сухопътен транспорт до пристанището: 7–14 дни.</li>"
-                    "<li>Морски транспорт: 18–30 дни (Атлантик) / 35–45 дни (Тихи океан).</li>"
-                    "<li>Митническо оформяне + крайна доставка: 5–10 дни.</li>"
+                    "<li>Выкуп у дилера / на аукционе — 1–3 дня.</li>"
+                    "<li>Транспортировка по ЕС до консолидационного хаба — 3–7 дней.</li>"
+                    "<li>Доставка до границы РФ / РБ — 5–10 дней.</li>"
+                    "<li>Таможенное оформление (Брест / Смоленск) — 2–5 дней.</li>"
+                    "<li>Передача авто клиенту с документами — 1–2 дня.</li>"
                     "</ol>"
+                    "<p>Каждый этап виден в личном кабинете в реальном времени.</p>"
                 ),
             },
             {
                 "id": "faq-4",
                 "enabled": True,
                 "question_en": "How do I change or cancel my order?",
-                "question_bg": "Как мога да променя или откажа поръчка?",
+                "question_ru": "Как изменить или отменить заказ?",
                 "answer_en": (
-                    "<p>You can change or cancel your order before the auction bid is placed — "
-                    "contact your manager via phone or the personal cabinet. After the vehicle is "
-                    "won at auction, cancellation is no longer possible per Copart/IAAI rules; "
-                    "however, the title can be re-assigned to another buyer for an additional fee.</p>"
+                    "<p>Before the car is purchased — changes and cancellation are free, the small "
+                    "advance is refunded or applied to a new order. After buy-out, changes are still "
+                    "possible (delivery route, additional services), while a full cancellation falls "
+                    "under the auction / dealer rules — your DM Auto manager will always present the "
+                    "exact figures before you confirm anything.</p>"
                 ),
-                "answer_bg": (
-                    "<p>Можете да промените или откажете поръчката си преди да бъде направена офертата "
-                    "на търга — свържете се с Вашия мениджър по телефон или през личния кабинет. След "
-                    "като автомобилът е спечелен, отказ не е възможен съгласно правилата на Copart/IAAI; "
-                    "автомобилът може да бъде преотстъпен на друг купувач срещу допълнителна такса.</p>"
+                "answer_ru": (
+                    "<p>До момента выкупа авто изменения и отмена — бесплатны, небольшой аванс "
+                    "возвращается или переносится на новый заказ. После выкупа изменения возможны "
+                    "(маршрут доставки, дополнительные услуги), а полная отмена попадает под условия "
+                    "аукциона/дилера — менеджер DM Auto всегда озвучивает точные суммы до того, как "
+                    "вы что-либо подтверждаете.</p>"
                 ),
             },
             {
                 "id": "faq-5",
                 "enabled": True,
                 "question_en": "How can I track my order?",
-                "question_bg": "Как мога да проследя поръчката си?",
+                "question_ru": "Как отследить заказ?",
                 "answer_en": (
-                    "<p>Every order has a real-time status in your <strong>personal cabinet</strong> — "
-                    "auction won, picked up, in port, on water, customs, delivered. You will receive "
-                    "notifications at every stage by email, Viber and Telegram.</p>"
+                    "<p>Every DM Auto client gets a <strong>personal cabinet</strong> with real-time "
+                    "milestones: purchased → loaded → in transit across the EU → at the border → "
+                    "customs → delivered. Notifications are sent at every stage via email, Viber and "
+                    "Telegram.</p>"
                 ),
-                "answer_bg": (
-                    "<p>Всяка поръчка има статус в реално време във Вашия <strong>личен кабинет</strong> — "
-                    "спечелен търг, взет, в пристанище, в открито море, митница, доставен. Ще получавате "
-                    "известия на всеки етап по имейл, Viber и Telegram.</p>"
+                "answer_ru": (
+                    "<p>Каждый клиент DM Auto получает <strong>личный кабинет</strong> со статусами "
+                    "в реальном времени: выкуплен → погружен → в пути по ЕС → на границе → таможня → "
+                    "доставлен. Уведомления приходят на email, Viber и Telegram на каждом этапе.</p>"
                 ),
             },
         ],

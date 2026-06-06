@@ -39,7 +39,7 @@ export const STAFF_LANGUAGES = LANGUAGES;
 
 const SUPPORTED = LANGUAGES.map((l) => l.code);
 const PUBLIC_SUPPORTED = PUBLIC_LANGUAGES.map((l) => l.code);
-const DEFAULT_LANG = 'en';
+const DEFAULT_LANG = 'ru';
 
 /**
  * Detect the user's preferred language from the browser, restricted to the

@@ -24,11 +24,11 @@ const T = {
     headPart1: "Why You Pay Less",
     headPart2: "— And Get More",
     promiseLabel: "// Our promise",
-    promiseTitle1: "You pay only when",
-    promiseTitle2: "your car arrives at customs.",
+    promiseTitle1: "Minimal prepayment —",
+    promiseTitle2: "the rest when the car is at customs.",
     promiseBody:
-      "Every buyout and every shipment is financed by DM Auto from our own capital. No prepayments. No escrow. No risk on your side — settlement happens after the vehicle is physically at your customs office.",
-    badge1: "0% prepayment",
+      "Every buyout and every shipment is financed by DM Auto from our own capital. Only a small advance up front to lock in your order — the balance is settled after the vehicle physically arrives at your customs office.",
+    badge1: "Minimal prepayment",
     badge2: "Pay after arrival",
     advantages: [
       {
@@ -63,11 +63,11 @@ const T = {
     headPart1: "Плати меньше",
     headPart2: "— получай больше",
     promiseLabel: "// Наше обещание",
-    promiseTitle1: "Вы платите только когда",
-    promiseTitle2: "авто уже на вашей таможне.",
+    promiseTitle1: "Минимальная предоплата —",
+    promiseTitle2: "остальное, когда авто на таможне.",
     promiseBody:
-      "Каждый выкуп и каждый пригон DM Auto финансирует из собственных средств. Без предоплат, без эскроу и без рисков для вас — расчёт после того, как автомобиль физически прибыл на вашу таможню.",
-    badge1: "0% предоплаты",
+      "Каждый выкуп и каждый пригон DM Auto финансирует из собственных средств. Только небольшой аванс на старте, чтобы зафиксировать заказ — основная сумма после того, как автомобиль физически прибыл на вашу таможню.",
+    badge1: "Минимальная предоплата",
     badge2: "Оплата после прибытия",
     advantages: [
       {
@@ -194,7 +194,7 @@ const FrameComponent26 = ({ className = "" }) => {
                 </defs>
                 <text className={styles.sealText} fontSize="15" letterSpacing="5">
                   <textPath href="#sealPath26" startOffset="0">
-                    {"• PAY AFTER ARRIVAL • FINANCED BY DM AUTO • 0% PREPAYMENT "}
+                    {"• PAY AFTER ARRIVAL • FINANCED BY DM AUTO • MINIMAL PREPAYMENT "}
                   </textPath>
                 </text>
               </svg>

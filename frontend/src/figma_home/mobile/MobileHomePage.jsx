@@ -6107,11 +6107,11 @@ function MobileWhyPayLess() {
         titleLine1: 'Плати меньше',
         titleLine2: '— получай больше',
         promiseLabel: '// Наше обещание',
-        promiseTitle1: 'Вы платите только когда',
-        promiseTitle2: 'авто уже на вашей таможне.',
+        promiseTitle1: 'Минимальная предоплата —',
+        promiseTitle2: 'остальное, когда авто на таможне.',
         promiseBody:
-          'Каждый выкуп и каждый пригон DM Auto финансирует из собственных средств. Без предоплат, без эскроу — расчёт после прибытия авто.',
-        badge1: '0% предоплаты',
+          'Каждый выкуп и каждый пригон DM Auto финансирует из собственных средств. Только небольшой аванс на старте, чтобы зафиксировать заказ — основная сумма после того, как автомобиль физически прибыл на вашу таможню.',
+        badge1: 'Минимальная предоплата',
         badge2: 'Оплата после прибытия',
         items: [
           { no: '01', title: 'Большой выбор',          body: 'Тысячи комплектаций, цветов и редких моделей, которых просто нет на местном рынке.' },
@@ -6126,11 +6126,11 @@ function MobileWhyPayLess() {
         titleLine1: 'Pay less',
         titleLine2: '— and get more',
         promiseLabel: '// Our promise',
-        promiseTitle1: 'You pay only when',
-        promiseTitle2: 'your car arrives at customs.',
+        promiseTitle1: 'Minimal prepayment —',
+        promiseTitle2: 'the rest when the car is at customs.',
         promiseBody:
-          'Every buyout and every shipment is financed by DM Auto from our own capital. No prepayments. No escrow. Settlement happens after arrival at your customs office.',
-        badge1: '0% prepayment',
+          'Every buyout and every shipment is financed by DM Auto from our own capital. Only a small advance up front to lock in your order — the balance is settled after the vehicle physically arrives at your customs office.',
+        badge1: 'Minimal prepayment',
         badge2: 'Pay after arrival',
         items: [
           { no: '01', title: 'Wide selection',         body: 'Thousands of configurations, colors and rare trims unavailable on the local market.' },
